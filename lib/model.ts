@@ -332,6 +332,24 @@ function actionFor(p: SnapshotProtocol, capital: number, chain: string): string 
   return `Deposit $${capital} of USDC into ${name} on ${chain} and leave the position open.`;
 }
 
+/** The weekly qualifying action, again by what the protocol does, so the farm plan names a
+ * real recurring step instead of a generic "do something". */
+function weeklyFor(p: SnapshotProtocol, chain: string): string {
+  const c = (p.category ?? '').toLowerCase();
+  const name = p.name;
+  if (c.includes('lend') || c.includes('cdp') || c.includes('collateral')) return `Supply a little more into ${name} or borrow a small amount against the position, so the wallet stays active.`;
+  if (c.includes('dex')) return `Make one swap through ${name} on ${chain}, so the wallet stays active.`;
+  if (c.includes('bridge')) return `Bridge a small amount through ${name} to ${chain}, so the wallet stays active.`;
+  if (c.includes('prediction')) return `Place one small prediction on ${name}, so the wallet stays active.`;
+  if (c.includes('yield') || c.includes('leveraged farm')) return `Compound or restake the rewards from ${name}, so the wallet stays active.`;
+  if (c.includes('stable') || c.includes('cdp')) return `Mint or repay a small amount on ${name}, so the wallet stays active.`;
+  if (c.includes('curator') || c.includes('allocator') || c.includes('capital')) return `Deposit a little more into a ${name} vault on ${chain}, so the wallet stays active.`;
+  if (c.includes('rwa')) return `Top up the position on ${name} by a small amount, so the wallet stays active.`;
+  if (c.includes('insurance')) return `Check the cover on ${name} is still active, so the wallet stays active.`;
+  if (c.includes('perpetual') || c.includes('derivative') || c.includes('option')) return `Open or close one small position on ${name}, so the wallet stays active.`;
+  return `Do one qualifying action on ${name}, such as a deposit, a swap, a vote or a borrow, so the wallet stays active.`;
+}
+
 /**
  * A protocol's farm plan: six steps, each an action with a cost and a time. The plan is derived
  * from the protocol's own record (category, chains, TVL, age), never from a hand-written list of
@@ -356,7 +374,7 @@ export function farmSteps(p: SnapshotProtocol, age: number | null): FarmStep[] {
       time: '15 minutes to set up',
     },
     {
-      text: `Do one qualifying action every week, such as a deposit, a swap, a vote or a borrow, so the wallet stays active.`,
+      text: weeklyFor(p, chain),
       cost: `about ${gas.weekly} of gas a week`,
       time: '10 minutes a week',
     },
